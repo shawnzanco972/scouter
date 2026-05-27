@@ -1,0 +1,73 @@
+// Scouter — Product Discovery Platform
+// Schema mirrors docs/data_schema.md with extensions for region/packaging/currency/handoff.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Product {
+  id                  String   @id @default(uuid())
+  productName         String
+  category            String
+  description         String
+  sourcingStrategy    String   // 'Fast_Dropship' | 'MOQ_Required' | 'Hybrid'
+  status              String   @default("Pending_Review") // 'Pending_Review' | 'Approved_For_Testing' | 'Rejected' | 'Scaling'
+
+  // Supplier & Logistics
+  supplierName        String
+  supplierUrl         String
+  unitWeightGrams     Int
+  packagingDetails    String
+  moqThreshold        Int      @default(0)
+  shippingTimeDays    Int
+
+  // Financial & Market
+  costOfGoodsSold     Float
+  targetRetailPrice   Float
+  estimatedCPA        Float    @default(0)
+  netMarginPotential  Float
+  competitorCount     Int      @default(0)
+  seasonality         String   @default("Evergreen") // 'Evergreen' | 'Q1_Q2' | 'Q3_Q4' | 'Holiday_Specific'
+
+  // Extensions (logistics geography, packaging, currency, agent handoff)
+  supplierRegion      String   @default("Other")              // 'US_Domestic' | 'EU_Domestic' | 'CN_Overseas' | 'Other'
+  packagingType       String   @default("Standard_Marketplace") // 'Neutral_Outer_Packaging' | 'Custom_Branded' | 'Standard_Marketplace'
+  currency            String   @default("USD")                // ISO 4217
+  agentHandoffStatus  String   @default("Not_Sent")           // 'Not_Sent' | 'Sent_To_Copy_Agent' | 'Sent_To_Media_Agent' | 'Storefront_Built' | 'Live'
+  paperclipIssueIds   String   @default("[]")                 // JSON array of Paperclip issue UUIDs
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  artifacts           Artifact[]
+}
+
+model Webhook {
+  id            String   @id @default(uuid())
+  name          String
+  url           String
+  handoffStatus String   // mirrors Product.agentHandoffStatus (e.g. 'Sent_To_Copy_Agent')
+  headersJson   String   @default("{}")
+  enabled       Boolean  @default(true)
+  createdAt     DateTime @default(now())
+}
+
+model Artifact {
+  id          String   @id @default(uuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  kind        String   // 'ad_copy' | 'image' | 'video' | 'landing_page' | 'tagline' | 'other'
+  title       String?
+  content     String?  // text payload (ad copy, tagline)
+  url         String?  // hosted URL (image, video, landing page)
+  metaJson    String   @default("{}")
+  agentSource String?
+  createdAt   DateTime @default(now())
+
+  @@index([productId])
+}

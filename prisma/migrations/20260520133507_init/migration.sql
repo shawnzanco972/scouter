@@ -1,0 +1,27 @@
+-- CreateTable
+CREATE TABLE "Product" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "productName" TEXT NOT NULL,
+    "category" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "sourcingStrategy" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'Pending_Review',
+    "supplierName" TEXT NOT NULL,
+    "supplierUrl" TEXT NOT NULL,
+    "unitWeightGrams" INTEGER NOT NULL,
+    "packagingDetails" TEXT NOT NULL,
+    "moqThreshold" INTEGER NOT NULL DEFAULT 0,
+    "shippingTimeDays" INTEGER NOT NULL,
+    "costOfGoodsSold" REAL NOT NULL,
+    "targetRetailPrice" REAL NOT NULL,
+    "estimatedCPA" REAL NOT NULL DEFAULT 0,
+    "netMarginPotential" REAL NOT NULL,
+    "competitorCount" INTEGER NOT NULL DEFAULT 0,
+    "seasonality" TEXT NOT NULL DEFAULT 'Evergreen',
+    "supplierRegion" TEXT NOT NULL DEFAULT 'Other',
+    "packagingType" TEXT NOT NULL DEFAULT 'Standard_Marketplace',
+    "currency" TEXT NOT NULL DEFAULT 'USD',
+    "agentHandoffStatus" TEXT NOT NULL DEFAULT 'Not_Sent',
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL
+);
